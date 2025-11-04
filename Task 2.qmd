@@ -1,0 +1,177 @@
+---
+title: "Task 2"
+author: "Simon Suchovský"
+format: html
+editor: visual
+---
+# =========================================================
+
+# Task 2: Subsetting & Missing Data in the Mini-Universe "Helsinki"
+
+# =========================================================
+
+# Najprv znovu vytvoríme dáta z Task 1, aby kód fungoval aj samostatne
+
+# ---------------------------------------------------------
+
+# Atomic variables
+
+population <- 655000          # numeric
+avg_temp <- 5.9               # numeric
+area_km2 <- 715.5             # numeric
+tourism_rating <- 8.8         # numeric
+
+num_districts <- 8L           # integer
+num_islands <- 330L           # integer
+num_universities <- 4L        # integer
+
+has_sea <- TRUE               # logical
+is_capital <- TRUE            # logical
+
+city_name <- "Helsinki"       # character
+region <- "Uusimaa"           # character
+nickname <- "The Daughter of the Baltic"  # character
+
+cat(city_name, "is the capital of", region,
+"with population", population, "people and area", area_km2, "km².\n")
+
+# ---------------------------------------------------------
+
+# 1.2. Vectors
+
+numeric_vector <- c(population, avg_temp, area_km2, tourism_rating,
+num_districts, num_islands, num_universities)
+sequence_vector <- seq(10, 100, by = 5)
+set.seed(42)
+logical_vector <- sample(c(TRUE, FALSE), size = 10, replace = TRUE)
+
+# ---------------------------------------------------------
+
+# 1.3. Matrix
+
+set.seed(123)
+helsinki_matrix <- matrix(sample(-50:50, 9), nrow = 3, ncol = 3)
+rownames(helsinki_matrix) <- c("Kallio", "Töölö", "Vuosaari")
+colnames(helsinki_matrix) <- c("Snowfall", "GreenAreas", "Traffic")
+
+# ---------------------------------------------------------
+
+# 1.4. List
+
+helsinki_list <- list(
+population = population,
+numeric_vector = numeric_vector,
+matrix = helsinki_matrix,
+description = "Helsinki is a Nordic capital known for design, islands and sustainability."
+)
+
+# ---------------------------------------------------------
+
+# 1.5. Factor
+
+wealth_levels <- factor(c("high", "medium", "low", "medium", "high", "high"))
+table(wealth_levels)
+
+# ---------------------------------------------------------
+
+# 1.6. Data Frame
+
+districts <- data.frame(
+Name = c("Kallio", "Töölö", "Vuosaari", "Pasila", "Eira", "Lauttasaari"),
+Population_Thousands = c(30, 25, 40, 15, 10, 23),
+By_The_Sea = c(FALSE, FALSE, TRUE, FALSE, TRUE, TRUE),
+Wealth_Level = wealth_levels
+)
+districts$Density_Index <- districts$Population_Thousands / 10
+districts
+
+# =========================================================
+
+# 2.1. Querying Vectors
+
+# =========================================================
+
+# 2.1.1. Sequence vector
+
+sequence_vector[3]                 # 3rd element
+sequence_vector[2:5]               # elements 2–5
+sequence_vector[sequence_vector > 40]   # values greater than 40
+
+# 2.1.2. Logical vector
+
+logical_vector[logical_vector]     # only TRUE values
+which(logical_vector)              # indices of TRUE values
+
+# =========================================================
+
+# 2.2. Querying the Universe List
+
+# =========================================================
+
+helsinki_list$description           # access description
+helsinki_list[[3]]                  # access matrix
+helsinki_list[[2]][2]               # second element from numeric_vector
+
+# =========================================================
+
+# 2.3. Investigating the Data Frame
+
+# =========================================================
+
+head(districts, 3)                  # first 3 rows
+districts[4, 1]                     # value from 4th row, 1st column
+districts$By_The_Sea                # column with logical values
+
+# Logical subsetting
+
+df_subset <- districts[districts$Population_Thousands > 20, ]
+df_subset
+
+# %in% subsetting
+
+df_subset_2 <- districts[districts$Wealth_Level %in% c("high", "medium"), ]
+df_subset_2
+
+# =========================================================
+
+# 2.4. Handling Corrupted Data (NA)
+
+# =========================================================
+
+df_corrupted <- districts
+
+# introduce 3 NAs
+
+df_corrupted[2, 2] <- NA
+df_corrupted[4, 3] <- NA
+df_corrupted[6, 4] <- NA
+
+# find NAs
+
+sum(is.na(df_corrupted))
+colSums(is.na(df_corrupted))
+
+# calculate mean ignoring NAs
+
+mean(df_corrupted$Population_Thousands, na.rm = TRUE)
+
+# remove rows with NA
+
+df_clean <- na.omit(df_corrupted)
+df_clean
+
+# =========================================================
+
+# 2.5. Bonus: which()
+
+# =========================================================
+
+highest_pop_index <- which.max(districts$Population_Thousands)
+lowest_pop_index <- which.min(districts$Population_Thousands)
+
+districts[highest_pop_index, ]      # row with highest population
+districts[lowest_pop_index, ]       # row with lowest population
+
+---
+
+## 
